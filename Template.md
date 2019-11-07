@@ -27,6 +27,59 @@
       ```
     - 그리고 정적 파일 사용을 원하는 html 파일에 ```{% load static %}```를 추가한다.
 
-####
+### 3. 동적 링크 페이지 만들기
+  - ```{% %}```: 장고 템플릿 태그
+  - ```urls.py```파일의 ```urlpatterns```에 ```path('{path}/<타입:변수>', {view의 method}, name={template에서 사용할 별명})```와 같이 추가
+  - ```views.py```에 ```def 이름(request, 변수):```를 추가
+
+    #### 실습
+    ```
+    # urls.py
+
+    from blog.views import post_detail
 
 
+    urlpatterns = [
+      path('post-detail/<int:pk>', post_detail, name='post-detail'),
+    ]
+    ```
+
+    ```
+    # views.py
+
+    def post_detail(request, pk):
+      # 가장 마지막에 작성한 Post의 title과 text를 출력해준다
+      # order_by와 get을 사용
+      # 또는 order_by와 인덱싱 ([0])을 사용
+      # 또는 order_by와 first()또는 last()를 사용
+      # post.order_by('-created_date').first()
+
+      post = Post.objects.filter(pk=pk).first()
+      return render(request, 'post_detail.html', {'post': post})
+    ```
+
+    ```
+    # post_list.html
+
+    {% for post in post_list %}
+        <div>
+            <p>published: {{ post.published_date }}</p>
+            <h1><a href="{% url 'post_detail' pk=post.pk %}">{{ post.title }}</a></h1>
+            <p>{{ post.text|linebreaksbr }}</p>
+       </div>
+    {% endfor %}
+    ```
+
+    #### 추가) 장고 shell 사용 시, 자동으로 필요한 라이브러리 import 시키기
+    - 아래와 같이 터미널에서 ```django-extensions```을 설치 후,
+      ```
+      $ pip install django-extensions
+      ```
+
+    - ```settings.py```파일의 ```INSTALLED_APPS```에서 아래 코드를 추가.
+      ```
+      # 3rd-party apps
+      'django_extensions',
+      ```
+    - 실행은 터미널에서 ```./manage.py shell_plus``` 로 실행 할 수 있다.
+    - 참고. [링크](https://stackoverflow.com/questions/4863301/automatically-import-models-on-django-shell-launch)
